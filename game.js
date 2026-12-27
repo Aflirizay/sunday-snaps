@@ -6,7 +6,7 @@ const MUTE={on:false};function beep(f,to=f,d=.1,type='triangle',v=.06){if(MUTE.o
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 // Two-player games: MP is null for the franchise. Players are 0 and 1, as in G.t. me0 is the one this screen belongs to; on a shared device it is player 0 and the other one uses the second set of controls
 let MP=null,once2={},stick2=null;const shared=()=>MP?.mode==='local',online=()=>!!MP&&!shared(),guest=()=>MP?.mode==='guest',me0=()=>guest()?1:0,sd=w=>(S?G.p0:G.p)===w?'o':'d',onceOf=w=>w===me0()?once:once2,hereO=()=>S.user==='o'||shared();
-const mates=()=>MP?MP.T:G.t.map((t,i)=>i?buff(squad(L,t),level(L).r):squad(L,t));
+const mates=()=>MP?MP.T:G.t.map((t,i)=>i?buff(squad(L,t),level(L).r,level(L).tilt):squad(L,t));
 const lum=h=>{const n=parseInt(h.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255};
 
 // ---------- play diagrams, shared by the call sheet and the editor ----------

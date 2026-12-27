@@ -17,7 +17,7 @@ function lineup(off,def,play,dp,los,by,flip){const f=flip?-1:1,P=[],F=FORMS[play
 const TURN=[.007,.017];
 function newPlay({off,def,play,dp,los,by,flip,user,fool=0}){const P=lineup(off,def,play,dp,los,by,flip),f=flip?-1:1,qb=P[0];if(play.fake)qb.q=Math.max(.45,qb.q*.9);
  const dUp=def.M.up||0,oUp=off.QB.up||0;
- return{P,play,dp,los,by,f,user,fool,dUp:dUp/49,pickK:Math.exp(-TURN[0]*dUp+TURN[1]*oUp),rushK:1,qb,rb:P[1],car:qb,ball:null,t:0,live:false,res:null,sel:null,thrown:false,gave:false,readAt:9,bite:play.pa&&Math.random()<.65,look:1.3+Math.random()*1.5,run:play.run&&play.run.map(([a,b])=>[los+a,clamp(by+b*f,1.5,51.8)]),ev:[],stat:{}}}
+ return{P,play,dp,los,by,f,user,fool,dUp:dUp/49,pickK:Math.exp(-TURN[0]*dUp+TURN[1]*oUp+(def.M.tilt||0)-(off.QB.tilt||0)),rushK:1,qb,rb:P[1],car:qb,ball:null,t:0,live:false,res:null,sel:null,thrown:false,gave:false,readAt:9,bite:play.pa&&Math.random()<.65,look:1.3+Math.random()*1.5,run:play.run&&play.run.map(([a,b])=>[los+a,clamp(by+b*f,1.5,51.8)]),ev:[],stat:{}}}
 function drive(p,tx,ty,dt,k=1){const dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy),s=p.stun>0?0:p.spd*k*(p.slow>0?.55:1)*Math.min(1,d/.7),a=Math.min(1,dt*7.5);p.vx+=((d?dx/d*s:0)-p.vx)*a;p.vy+=((d?dy/d*s:0)-p.vy)*a}
 const steer=(p,mx,my,dt,k=1)=>{const s=p.stun>0?0:p.spd*k*(p.slow>0?.55:1),a=Math.min(1,dt*8.5);p.vx+=(mx*s-p.vx)*a;p.vy+=(my*s-p.vy)*a};
 function follow(p,dt,k=1){const r=p.route;if(!r)return;if(p.wp<r.p.length){const[x,y]=r.p[p.wp];if(hyp(x-p.x,y-p.y)<.75){p.wp++;return follow(p,dt,k)}const L=p.wp===r.p.length-1&&r.s;const dx=x-p.x,dy=y-p.y,d=hyp(dx,dy)||1;L?drive(p,x,y,dt,k):drive(p,p.x+dx/d*3,p.y+dy/d*3,dt,k);return}
@@ -178,7 +178,7 @@ function callO(g,L){const o=g.p,me=L[g.t[o]],diff=g.s[o]-g.s[1-o],late=g.q>=4&&g
  const w=g.dist<=2?{0:5,1:2,3:2,4:1,8:1,11:4,13:g.dist<=1?4:0,15:1}:g.dist<=6?{0:3,1:2,2:2,3:2,4:2,5:2,7:2,8:1,9:1,10:2,11:1,12:2,15:3,18:1,19:1}:g.dn===1?{0:3,1:2,2:1,3:2,4:1,5:1,6:1,7:1,8:2,9:1,10:2,11:1,12:2,16:1,17:1,18:1}:{2:1.5,3:1,4:2,5:2,6:2,7:2,8:1,9:2,16:3,17:2,18:2,19:2};if(late&&diff<0){w[0]=0;w[1]=0;w[6]=(w[6]||0)+3}if(late&&diff>0){w[0]=(w[0]||0)+7;w[1]=(w[1]||0)+4}return{i:weigh(w),flip:Math.random()<.5}}
 function callD(g){const late=(g.q===4||g.q===2)&&g.clk<g.qlen*.15;return weigh(g.dist<=2||g.ball>94?{6:5,0:2,2:2,4:2,14:3,12:1}:g.dist>=9&&g.dn>1?{1:2,3:2,5:2,7:2,8:2,9:late?6:1,0:1,10:2,11:2,12:1,13:1,16:1,17:2,18:1,19:1}:{0:2,1:2,2:3,3:2,4:1,5:1,6:1,7:1,8:1,10:1,11:1,12:1,13:.7,15:1,16:2,18:.7,19:.7})}
 const wantsTimeout=g=>{const i=1-g.p;return (g.pend>0||g.rt&&!g.stop)&&g.q===4&&g.clk<g.qlen*.4&&g.s[i]<g.s[1-i]&&g.to[i]>0};
-const buff=(t,d)=>{if(!d)return t;const o={};for(const k in t)o[k]={...t[k],r:clamp(t[k].r+d,45,99),up:d};return o};
+const buff=(t,d,tilt=0)=>{if(!d)return t;const o={};for(const k in t)o[k]={...t[k],r:clamp(t[k].r+d,45,99),up:clamp(t[k].r+d,45,99)-t[k].r,tilt};return o};
 // Plays one snap with computers on both sides (used by Sim drive and by tests)
 function autoSnap(g,L,books){if(g.ph==='pat'){const o=g.p,go=g.q>=4&&g.s[o]-g.s[1-o]===-2;if(go){g.ph='two';g.ball=98;g.dn=1;g.dist=2;g.y=26.6}else return kick(g,Math.random()<fgOdds(L[g.t[o]],33))}
  if(wantsTimeout(g)){g.to[1-g.p]--;g.pend=0}if(!huddle(g))return{msg:''};const off=L[g.t[g.p]],def=L[g.t[1-g.p]],c=callO(g,L);if(c.fg)return kick(g,Math.random()<fgOdds(off,fgDist(g.ball)));
