@@ -70,6 +70,12 @@ const DEF=[
 const FAKES={punt:{n:'Fake punt',f:'Punt',k:'pass',fake:1,r:{X:go([10,0],[22,5]),H:to([9,-3],[8,-3]),Y:go([5,0],[10,8]),Z:to([12,0],[10,-1.5]),R:to([9,3],[12,4])},tip:'Throw it or run with the punter'},kick:{n:'Fake field goal',f:'Kick',k:'pass',fake:1,r:{X:go([5,0],[8,-8]),H:to([1.5,-5],[3,-11]),Y:go([3,2],[9,9]),Z:to([7,0],[8,1]),R:to([3,-10],[9,-12])},tip:'The holder throws or runs'}};
 const FAKED={punt:{n:'Punt return',a:{...line,M:R,W:z(9,-9),S:z(9,9),C1:m('X'),C2:m('Z'),SS:z(15,0),FS:z(40,0)}},kick:{n:'Kick block',a:{...line,M:R,W:z(2,-7),S:z(2,7),C1:z(5,-9),C2:z(5,9),SS:z(3,0),FS:z(8,0)}}};
 const LEVELS=[['Rookie',-9,.55],['Pro',0,1],['All-Pro',6,1.2],['Legend',12,1.45]]; // name, opponent rating change, how fast the rush reaches you
+const KICKLV=[.88,1,1.1,1.2]; // how fast your kick meters move at each level
+// Adaptive difficulty: L.adapt runs from 1 to 10, where 1 is Rookie, 4 is Pro, 7 is All-Pro and 10 is Legend. It moves after every game you play
+const ADAPT=4,adaptOf=L=>clamp(Math.round(L.adapt)||4,1,10);
+function level(L){if(L.diff!==ADAPT)return{r:LEVELS[L.diff][1],rush:LEVELS[L.diff][2],kick:KICKLV[L.diff]};const t=(adaptOf(L)-1)/3,i=Math.min(2,Math.floor(t)),mix=(a,b)=>a+(b-a)*(t-i);return{r:Math.round(mix(LEVELS[i][1],LEVELS[i+1][1])),rush:mix(LEVELS[i][2],LEVELS[i+1][2]),kick:mix(KICKLV[i],KICKLV[i+1])}}
+// A win makes it one level harder and a loss one level easier, or two for a margin of 17 or more
+function adaptTo(L,margin){const a=adaptOf(L);L.adapt=clamp(a+Math.sign(margin)*(Math.abs(margin)>16?2:1),1,10);return[a,L.adapt]}
 const PUNTS=[{id:'deep',n:'Deep punt',tip:'Maximum distance, can be returned'},{id:'coffin',n:'Coffin corner',tip:'Shorter, aimed out of bounds'}];
 const newBook=()=>JSON.parse(JSON.stringify({off:OFF,def:DEF}));
 
