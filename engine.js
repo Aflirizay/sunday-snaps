@@ -18,7 +18,7 @@ function lineup(off,def,play,dp,los,by,flip){const f=flip?-1:1,P=[],F=FORMS[play
 const TURN=[.007,.017];
 function newPlay({off,def,play,dp,los,by,flip,user,fool=0}){const P=lineup(off,def,play,dp,los,by,flip),f=flip?-1:1,qb=P[0];if(play.fake)qb.q=Math.max(.45,qb.q*.9);
  const dUp=def.M.up||0,oUp=off.QB.up||0;
- return{P,play,dp,los,by,f,user,fool,dUp:dUp/49,pickK:Math.exp(-TURN[0]*dUp+TURN[1]*oUp+(def.M.tilt||0)-(off.QB.tilt||0)),rushK:1,qb,rb:P[1],car:qb,ball:null,t:0,live:false,res:null,sel:null,thrown:false,gave:false,readAt:9,bite:play.pa&&Math.random()<.65,look:1.3+Math.random()*1.5,run:play.run&&play.run.map(([a,b])=>[los+a,clamp(by+b*f,1.5,51.8)]),ev:[],stat:{}}}
+ return{P,play,dp,los,by,f,user,fool,dUp:dUp/49,pickK:Math.exp(-TURN[0]*dUp+TURN[1]*oUp+(def.M.tilt||0)-(off.QB.tilt||0)),rushK:1,qb,rb:P.find(p=>p.key===runKey(play)),car:qb,ball:null,t:0,live:false,res:null,sel:null,thrown:false,gave:false,readAt:9,bite:play.pa&&Math.random()<.65,look:1.3+Math.random()*1.5,run:play.run&&play.run.map(([a,b])=>[los+a,clamp(by+b*f,1.5,51.8)]),ev:[],stat:{}}}
 function drive(p,tx,ty,dt,k=1){const dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy),s=p.stun>0?0:p.spd*k*(p.slow>0?.55:1)*Math.min(1,d/.7),a=Math.min(1,dt*7.5);p.vx+=((d?dx/d*s:0)-p.vx)*a;p.vy+=((d?dy/d*s:0)-p.vy)*a}
 const steer=(p,mx,my,dt,k=1)=>{const s=p.stun>0?0:p.spd*k*(p.slow>0?.55:1),a=Math.min(1,dt*8.5);p.vx+=(mx*s-p.vx)*a;p.vy+=(my*s-p.vy)*a};
 function follow(p,dt,k=1){const r=p.route;if(!r)return;if(p.wp<r.p.length){const[x,y]=r.p[p.wp];if(hyp(x-p.x,y-p.y)<.75){p.wp++;return follow(p,dt,k)}const L=p.wp===r.p.length-1&&r.s;const dx=x-p.x,dy=y-p.y,d=hyp(dx,dy)||1;L?drive(p,x,y,dt,k):drive(p,p.x+dx/d*3,p.y+dy/d*3,dt,k);return}
