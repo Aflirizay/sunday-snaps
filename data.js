@@ -21,6 +21,9 @@ const rate=(t,w)=>Math.round(Object.entries(w).reduce((s,[k,v])=>s+t[k].r*v,0)),
 // Spots are [yards past the line, yards right of the ball]. Routes are points measured from the receiver's own spot; s:1 means stop there.
 const REC=['X','H','Y','Z','R'],FORMS={Shotgun:{QB:[-5,0],R:[-5,3],X:[-.7,-21],H:[-1,-11],Y:[-1,10],Z:[-.7,21]},'Single back':{QB:[-1.3,0],R:[-7,0],X:[-.7,-21],H:[-1,-12],Y:[-.5,4.8],Z:[-1,19]},Trips:{QB:[-5,0],R:[-5,-3],X:[-.7,-21],H:[-1,8],Y:[-1,13.5],Z:[-.7,20]},Tight:{QB:[-1.3,0],R:[-6.5,0],X:[-.6,-9],H:[-.5,-4.8],Y:[-.5,4.8],Z:[-1,9]},Pistol:{QB:[-4,0],R:[-7.2,0],X:[-.7,-21],H:[-1,-11],Y:[-.5,4.8],Z:[-.7,20]},Empty:{QB:[-5,0],R:[-1,14.5],X:[-.7,-21],H:[-1,-11],Y:[-1,8],Z:[-.7,21]},
 Punt:{QB:[-12,0],R:[-5,2.5],X:[-.7,-21],H:[-.8,-5],Y:[-.8,5],Z:[-.7,21]},Kick:{QB:[-7,0],R:[-8.5,-2.5],X:[-.6,-4.7],H:[-1.2,-6.4],Y:[-1.2,6.4],Z:[-.6,4.7]}},HIDDEN=['Punt','Kick'];
+// A play may also have b: spots where blockers go to block (L0 to L4 is the line, left to right), and a defense may have l: spots where defenders line up.
+// Blockers on a pass can't go past the line. On a screen they can go a little further
+const BLOCKERS=['L0','L1','L2','L3','L4',...REC],spotMax=o=>o.k==='run'?29:o.scr?8:1;
 const go=(...p)=>({p}),to=(...p)=>({p,s:1});
 const OFF=[
 {n:'Inside zone',f:'Single back',k:'run',run:[[-2.5,.7],[2,1],[9,1.5]],r:{},tip:'Safe yards up the middle'},
