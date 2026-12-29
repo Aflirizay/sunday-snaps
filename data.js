@@ -49,6 +49,17 @@ const OFF=[
 {n:'Post wheel',f:'Shotgun',k:'pass',r:{X:go([12,0],[27,10]),H:go([3,-6],[9,-8],[30,-8]),Y:to([8,0],[8,-3]),Z:to([14,0],[12,-1.5]),R:to([4,6])},tip:'The post clears room for the wheel'},
 {n:'Flood',f:'Trips',k:'pass',r:{X:go([12,0],[24,10]),H:go([2,1],[4,15]),Y:go([10,0],[17,9]),Z:go([28,1]),R:null},tip:'Three levels on one sideline'},
 {n:'Empty outs',f:'Empty',k:'pass',r:{X:to([6,0],[6,-4]),H:go([2,0],[7,6]),Y:to([6,0],[6,3]),Z:to([6,0],[6,4]),R:go([11,0],[23,-6])},tip:'Five receivers, no extra blocker'}];
+// Other looks computer teams use for their plays: play number, formation and what changes. Each gains about as much as the original
+const LOOKS=[
+[0,'I formation',{b:{Y:[5,1]}}],[0,'I formation',{who:'Y'}],[0,'Split backs',{}],[0,'Shotgun two backs',{}],[0,'Wishbone',{b:{Y:[5,2]}}],
+[1,'I formation',{}],[1,'Offset I',{}],[1,'Wishbone',{}],
+[2,'Shotgun two backs',{}],[2,'Bunch',{}],
+[10,'I formation',{}],[10,'Offset I',{}],[10,'Wishbone',{}],
+[11,'I formation',{}],[11,'Offset I',{b:{Y:[4,4]}}],[11,'Split backs',{who:'H'}],[11,'Wishbone',{}],
+[12,'I formation',{b:{Y:[4,4]}}],[12,'Shotgun two backs',{}],
+[4,'Split backs',{}],[5,'Bunch',{}],[6,'Split backs',{}],[8,'I formation',{}],[8,'Offset I',{}],[9,'Shotgun two backs',{}],[18,'Bunch',{}]].map(([i,f,o])=>({...OFF[i],f,...o,i}));
+// The play a computer team really lines up in. Close to the marker they go to the extra backs more
+function cpuPlay(i,short){const l=LOOKS.filter(p=>p.i===i);return l.length&&Math.random()<(short?.7:.45)?pick(l):OFF[i]}
 const FRONT={E1:[1,-4],T1:[1,-1.3],T2:[1,1.3],E2:[1,4],W:[4.8,-4.5],M:[4.8,0],S:[4.8,4.5],C1:[6,-21],C2:[6,21],FS:[14,-6],SS:[12,7]},DKEYS=Object.keys(FRONT),GROUP={E1:'DL',T1:'DL',T2:'DL',E2:'DL',W:'LB',M:'LB',S:'LB',C1:'CB',C2:'CB',FS:'S',SS:'S'};
 const R=['r'],z=(a,b)=>['z',a,b],m=k=>['m',k],line={E1:R,T1:R,T2:R,E2:R};
 const DEF=[
