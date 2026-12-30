@@ -24,6 +24,11 @@ addEventListener('keydown',e=>{if(!kWait)return;if(!kWait.b.isConnected){kWait=n
 addEventListener('pointerdown',e=>{if(kWait&&!e.target.closest?.('[data-kb]')){if(kWait.b.isConnected)ctlWireText(kWait.b,kWait.k);kWait=null}},true);
 // Controls from the pause menu. back shows the menu again
 function ctlPop(back){pop('<div id="kbox"></div><button class="go" id="cb" style="margin-top:14px">Back</button>');ctlWire($('kbox'));$('cb').onclick=back}
+// ---------- the away jersey ----------
+// One color head to toe that looks nothing like what the home side wears, or like the club's own home shirt. bad: other colors to stay away from
+const rgb3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),gapC=(a,b)=>{const x=rgb3(a),y=rgb3(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])},shine=h=>{const c=rgb3(h);return(.3*c[0]+.59*c[1]+.11*c[2])/255};
+const AWAYS=['#f6f2ea','#17171a','#1a2a6c','#8fd0f5','#6b2fa3','#f7a6c6','#8c1023'];
+function awayKit(home,own,bad=[]){const fit=c=>Math.min(gapC(c,home[0])/200,Math.abs(shine(c)-shine(home[0]))/.3,...home.slice(1).map(h=>gapC(c,h)/110),gapC(c,own.p)/170,...['#33803f',...bad].map(g=>gapC(c,g)/115)),l=[own.s,...AWAYS],c=l.find(c=>fit(c)>=1)||l.sort((a,b)=>fit(b)-fit(a))[0];return{c,t:gapC(own.p,home[0])>150?own.p:shine(c)>.5?'#17171a':'#f6f2ea'}}
 // ---------- the coach ----------
 // A step has n (title), k and t (what to do with keys or by touch), go (set it up) and done (did they do it?)
 let TUT=null;
@@ -36,4 +41,4 @@ function tutNext(){TUT.again=0;if(TUT.i<TUT.steps.length-1){TUT.i++;return tutGo
 function tutOff(){TUT=null;$('field').classList.remove('tut');$('coach').hidden=true}
 function tutEnd(all){KB.done=1;saveKB();const l=TUT.leave;tutOff();l(all)}
 const tutCardHome=()=>KB.done?'':`<section class="card"><h3>New here?</h3><p style="margin-top:8px">Learn to play on the field, one move at a time. It takes about two minutes and does not touch your season.</p><button class="go" data-tut>Play the tutorial</button></section>`;
-new ResizeObserver(()=>{if(!$('field').hidden)resize()}).observe(document.getElementById('view'));
+new ResizeObserver(()=>{if(typeof $==='function'&&!$('field').hidden)resize()}).observe(document.getElementById('view'));
