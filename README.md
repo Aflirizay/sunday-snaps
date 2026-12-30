@@ -2,6 +2,7 @@
 2D football franchise game in the browser. Open `dist/index.html`.
 - `data.js` teams, 23-player rosters, coaches, trades, playbook, league and season
 - `engine.js` the football simulation
+- `help.js` changeable controls and the tutorial coach
 - `game.js` field, controls and drawing
 - `mp.js` two-player games, on one device or on two through the artifact room
 - `ui.js` menus and the play editor
