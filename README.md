@@ -5,10 +5,15 @@
 - `help.js` changeable controls and the tutorial coach
 - `game.js` field, controls and drawing
 - `mp.js` two-player games, on one device or on two through the artifact room
+- `career.js` career mode, the start screen and the five saves
 - `ui.js` menus and the play editor
 - `build.sh` joins them into `dist/index.html`
 - `server.js` serves the page and links the two devices in online games
 
 Run it with `npm install` and `npm start`, then open http://localhost:3000. After changing a source file run `npm run build`. Tests: `npm test`.
+
+Career: you make one player (name, position, three attributes) and control only them. The coach calls the plays, and snaps you are not on the field for are played by the computer. Your grade earns training points, and teams make offers after each season.
+
+Saves: five slots, each a franchise or a career. Slot 1 uses the key from before slots existed, so older saves still open.
 
 A free fan game, not connected to the league or its teams. All players are made up.
