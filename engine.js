@@ -16,7 +16,7 @@ function lineup(off,def,play,dp,los,by,flip){const f=flip?-1:1,P=[],F=FORMS[play
 // Difficulty changes ratings, but it should not change how often the ball is picked off. Interceptions use the defender's rating without the
 // difficulty change (dUp), and pickK makes up for tighter or looser coverage. TURN was measured over thousands of plays: defense, offense
 const TURN=[.007,.017];
-function newPlay({off,def,play,dp,los,by,flip,user,fool=0}){const P=lineup(off,def,play,dp,los,by,flip),f=flip?-1:1,qb=P[0];if(play.fake)qb.q=Math.max(.45,qb.q*.9);
+function newPlay({off,def,play,dp,los,by,flip,user,fool=0}){const P=lineup(off,def,play,dp,los,by,flip),f=flip?-1:1,qb=P[0];qb.arm=armOf(off.QB);if(play.fake)qb.q=Math.max(.45,qb.q*.9);
  const dUp=def.M.up||0,oUp=off.QB.up||0;
  return{P,play,dp,los,by,f,user,fool,dUp:dUp/49,pickK:Math.exp(-TURN[0]*dUp+TURN[1]*oUp+(def.M.tilt||0)-(off.QB.tilt||0)),rushK:1,qb,rb:P.find(p=>p.key===runKey(play)),car:qb,ball:null,t:0,live:false,res:null,sel:null,thrown:false,gave:false,readAt:9,bite:play.pa&&Math.random()<.65,look:1.3+Math.random()*1.5,run:play.run&&play.run.map(([a,b])=>[los+a,clamp(by+b*f,1.5,51.8)]),ev:[],stat:{}}}
 function drive(p,tx,ty,dt,k=1){const dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy),s=p.stun>0?0:p.spd*k*(p.slow>0?.55:1)*Math.min(1,d/.7),a=Math.min(1,dt*7.5);p.vx+=((d?dx/d*s:0)-p.vx)*a;p.vy+=((d?dy/d*s:0)-p.vy)*a}
@@ -28,7 +28,7 @@ function aim(S,r){let T=.6,c=r;for(let i=0;i<4;i++){c=ahead(r,T);const d=hyp(c.x
 const team=(S,s)=>S.P.filter(p=>p.side===s),foes=S=>S.P.filter(p=>p.side!==S.car.side);
 // Aimed throws. A bullet is quick and flat: it beats coverage but can be batted down, and it sails when thrown deep.
 // A lob hangs: it clears defenders and carries further, but gives them time to get there.
-const armRange=(S,kind)=>(kind==='lob'?44+S.qb.q*18:27+S.qb.q*13)+(is(S.qb,'arm')?8:0);
+const armRange=(S,kind)=>armYards(S.qb.arm,kind)+(is(S.qb,'arm')?BIGARM:0);
 // Everyone close enough goes for an aimed ball
 const inArea=(p,x,y,T)=>p.side==='o'&&!!p.route&&p.stun<=0&&hyp(p.x-x,p.y-y)<Math.min(15,p.spd*T+3.5);
 function plan(S,x,y,kind){const q=S.qb,lob=kind==='lob';let dx=x-q.x,dy=y-q.y,d=hyp(dx,dy)||.01;const far=Math.min(1,armRange(S,kind)/d);dx*=far;dy*=far;d*=far;x=q.x+dx;y=q.y+dy;const T=lob?d/clamp(21-d*.06,17,21)+.35:d/30+.08;
@@ -37,7 +37,7 @@ function plan(S,x,y,kind){const q=S.qb,lob=kind==='lob';let dx=x-q.x,dy=y-q.y,d=
  return{x,y,T,d,sd,to,go:S.P.filter(r=>r!==to&&inArea(r,x,y,T)),h:lob?d*.19+1.2:d*.028+.15,kind,ok:!!to&&hyp(x-to.x,y-to.y)<=to.spd*T+.9&&b<9}}
 function passAt(S,x,y,kind){if(S.thrown||S.gave||S.car!==S.qb||S.qb.x>S.los+.3)return false;const a=plan(S,x,y,kind);if(!a.to)return false;const q=S.qb;
  S.ball={sx:q.x,sy:q.y,x:q.x,y:q.y,z:2,t:0,T:a.T,tx:clamp(a.x+gauss()*a.sd,1,121),ty:a.y+gauss()*a.sd*.8,to:a.to,d:a.d,h:a.h,kind,go:a.go,tip:false};S.car=null;S.thrown=true;S.tAt=S.t;S.stat.att=1;S.ev.push('throw');return true}
-function pass(S,r){if(S.thrown||S.gave||S.car!==S.qb||S.qb.x>S.los+.3||!r?.route)return false;const{c,T,d}=aim(S,r),q=S.qb,near=Math.min(...team(S,'d').filter(p=>!p.eng&&p.stun<=0).map(p=>D2(p,q)));let sd=(.25+d*.047)*(1.45-q.q*.85);if(near<2.6)sd*=is(q,'poise')?1.15:1.7;if(is(q,'acc'))sd*=.72;if(hyp(q.vx,q.vy)>3.5)sd*=1.25;
+function pass(S,r){if(S.thrown||S.gave||S.car!==S.qb||S.qb.x>S.los+.3||!r?.route)return false;let{c,T,d}=aim(S,r);const q=S.qb,far=armRange(S,'lob');if(d>far){c={x:q.x+(c.x-q.x)*far/d,y:q.y+(c.y-q.y)*far/d};T*=far/d;d=far}const near=Math.min(...team(S,'d').filter(p=>!p.eng&&p.stun<=0).map(p=>D2(p,q)));let sd=(.25+d*.047)*(1.45-q.q*.85);if(near<2.6)sd*=is(q,'poise')?1.15:1.7;if(is(q,'acc'))sd*=.72;if(hyp(q.vx,q.vy)>3.5)sd*=1.25;
  S.ball={sx:q.x,sy:q.y,x:q.x,y:q.y,z:2,t:0,T,tx:clamp(c.x+gauss()*sd,1,121),ty:c.y+gauss()*sd*.8,to:r,d,tip:false};S.car=null;S.thrown=true;S.tAt=S.t;S.stat.att=1;S.ev.push('throw');return true}
 function dead(S,k,x,y,o={}){if(!S.res){S.res={k,x,y,...o};S.ev.push(k)}}
 function gain(S,p,how){S.car=p;S.ball=null;p.eng=null;p.route=null;S.ev.push(how)}
@@ -70,7 +70,7 @@ const HOT=[.35,.7,1.6]; // earliest and latest first look, and how open a receiv
 // About half the time a computer quarterback spots a crowd of rushers (seven, or six in spots you chose) and gets rid of the ball fast. Better ones spot it more
 const crowd=S=>{const n=S.P.filter(p=>p.a?.[0]==='r').length;return n>6||n>5&&!!S.dp.l};
 function qbAI(S,dt){const q=S.qb;if(S.play.k!=='pass')return;if(S.hot===undefined&&(S.hot=crowd(S)&&Math.random()<.4+.3*q.q))S.look=rnd(HOT[1],HOT[0]);const deep=S.los-(S.play.scr?8.5:6.6),press=team(S,'d').filter(d=>!d.eng&&d.stun<=0&&D2(d,q)<4.2);let ty=S.by;if(press.length)ty=q.y+(q.y-press[0].y)*.8;drive(q,press.length&&S.t>1.6?q.x+.8:deep,clamp(ty,S.by-5,S.by+5),dt,.8);
- S.look-=dt;if(S.look>0)return;S.look=.1;let best=null,bv=-9;for(const r of S.P)if(r.side==='o'&&r.route){const{c,T,d}=aim(S,r);if(c.x>119||d>46)continue;const sep=Math.min(...team(S,'d').filter(e=>e.a[0]!=='r').map(e=>Math.max(0,hyp(e.x+e.vx*.25-c.x,e.y+e.vy*.25-c.y)-e.spd*Math.max(0,T-.45)*.55))),v=Math.min(sep,4.2)+clamp((c.x-S.los)*.045,-.5,.8)-d*.03+(S.play.scr&&r.key==='R'?S.t>1.7?3:-3:0)+(r===S.me?S.call?1.8:.2:0);if(v>bv){bv=v;best=r}}
+ S.look-=dt;if(S.look>0)return;S.look=.1;const reach=armRange(S,'lob');let best=null,bv=-9;for(const r of S.P)if(r.side==='o'&&r.route){const{c,T,d}=aim(S,r);if(c.x>119||d>Math.min(50,reach))continue;const sep=Math.min(...team(S,'d').filter(e=>e.a[0]!=='r').map(e=>Math.max(0,hyp(e.x+e.vx*.25-c.x,e.y+e.vy*.25-c.y)-e.spd*Math.max(0,T-.45)*.55))),v=Math.min(sep,4.2)+clamp((c.x-S.los)*.045,-.5,.8)-d*.03+(S.play.scr&&r.key==='R'?S.t>1.7?3:-3:0)+(r===S.me?S.call?1.8:.2:0);if(v>bv){bv=v;best=r}}
  const need=S.hot?HOT[2]:5.2-(S.t-1.2)*1.05+(q.q-.5)*.4;if(best&&(bv>need||press.length&&bv>1.7+rnd(1.5)))return pass(S,best);if(S.t>3.6||(press.length&&S.t>2.4&&Math.random()<.35)){S.stat.att=1;dead(S,'inc',q.x,q.y,{away:1})}}
 function tackle(S,dt){const c=S.car;if(!c)return;for(const d of foes(S)){d.tcd-=dt;const s=D2(d,c),reach=d.dive>0?is(d,'dive')?2.1:1.5:1.05;if(d.stun>0||d.tcd>0||s>reach)continue;d.tcd=.32;let p=(S.gave?.62:.93)+(d.q-c.q)*.24+(is(d,'tack')?.18:0)-(is(c,'power')?.1:0);if(d.eng)p=.07;if(c.juke>0)p-=!c.jdir||Math.abs(d.y-c.y)<.25?.45:Math.sign(d.y-c.y)===c.jdir?.2:.6;if(c===S.qb&&!S.gave)p+=.14;if(foes(S).some(o=>o!==d&&!o.eng&&o.stun<=0&&D2(o,c)<1.6))p+=.17;if(Math.random()<p){const dir=c.side==='o'?1:-1,x=c.x+(c===S.qb&&c.x<S.los?0:dir*rnd(1.7,.2));S.tackler=d;
    if(c.side==='o'&&c.x<10)return dead(S,'safety',c.x,c.y);if(c.side==='o'&&!S.punt&&Math.random()<.009)return dead(S,'fumble',x,c.y);return dead(S,'down',x,c.y,{side:c.side,sack:c===S.qb&&!S.thrown&&!S.gave&&c.x<S.los})}

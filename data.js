@@ -108,6 +108,10 @@ function countNames(l){for(const i of[0,1])NM[i]={};for(const p of l)name2(p.n).
 const name=(not=[])=>rare(0)+' '+rare(1,not);
 // Gives new names to people who share theirs with too many others. teams: lists of people, the ones to change last at the end
 function spread(teams){const every=teams.flat();countNames(every);const cap=NL.map(l=>Math.ceil(every.length/l.length));for(const t of teams)for(const p of t){const w=name2(p.n);for(const i of[0,1]){const mates=t.filter(q=>q!==p).map(q=>name2(q.n)[i]);if(NM[i][w[i]]>cap[i]||mates.includes(w[i])){NM[i][w[i]]--;w[i]=rare(i,mates)}}p.n=w.join(' ')}}
+// A quarterback's arm strength, 40 to 99, sets how far they can throw. It sits near their rating but not on it. Older saves have none, so it comes from the name
+const armOf=p=>{if(!(p.arm>=40&&p.arm<=99)){let h=7;for(const c of String(p.n))h=(h*31+c.charCodeAt(0))%9973;p.arm=Math.round(clamp(p.r-15+h/9973*30,40,99))}return p.arm};
+// The longest throw in yards: a lob goes furthest, a bullet about 60% of that
+const BIGARM=8,armYards=(v,kind='lob')=>(38+clamp((v-40)/59,0,1)*27)*(kind==='lob'?1:.62),armText=p=>`Arm strength ${armOf(p)}, throws up to ${Math.round(armYards(armOf(p))+(p.str?.includes('arm')?BIGARM:0))} yards`;
 const person=(k,r,age=ri(22,31),not)=>({n:name(not),k,r:Math.round(clamp(r,50,99)),age,pot:Math.round(clamp(r+rnd(age<25?14:age<28?7:2),50,99))});
 const newTeam=()=>{const base=rnd(84,63),t={};for(const k of SLOTS)t[k]=person(GRP[k],base+gauss()*7,undefined,Object.values(t).map(p=>name2(p.n)[1]));return t};
 // A new player takes the spot of your weakest player of that kind
@@ -125,7 +129,7 @@ function changeTeam(L,i){if(i===L.user)return;const me=L.staff[L.user].HC;L.staf
 const coachUp=(st,side)=>Math.round((st.HC.r-70)/16)+(side?Math.round((st[side].r-70)/10):0);
 function tune(st,k){const side=WO[k]?'OC':WD[k]?'DC':null,g=GRP[k];return coachUp(st,side)+(TUP[st.HC.t]?.(g)||0)+(side?TUP[st[side].t]?.(g)||0:0)}
 // The team as it plays on Sunday: every player's rating with the coaches' effect added
-const squad=(L,i)=>{const o={},t=L.teams[i];for(const k of SLOTS)o[k]={...t[k],r:clamp(t[k].r+tune(L.staff[i],k),40,99)};return o};
+const squad=(L,i)=>{const o={},t=L.teams[i];armOf(t.QB);for(const k of SLOTS)o[k]={...t[k],r:clamp(t[k].r+tune(L.staff[i],k),40,99)};return o};
 // ---------- trades ----------
 const DEADLINE=12,NEED={QB:2.2,WR:1.2,RB:1,TE:.9,OL:.9,DL:1.1,LB:.9,CB:1.1,S:.9,K:.5},CREDIT=5,dealer=L=>L.staff[L.user].HC.t==='dea';
 const worth=p=>{const e=p.r+clamp(p.pot-p.r,0,20)*(p.age<=25?.45:p.age<=27?.22:.05),a=p.age<=24?1.15:p.age<=28?1:p.age<=30?.8:p.age<=32?.55:.35;return Math.max(1,e-52)**2/22*NEED[p.k]*a};
