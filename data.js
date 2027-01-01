@@ -93,6 +93,8 @@ const ADAPT=4,AMAX=20,TOP=[28,2,1.45],adaptOf=L=>clamp(Math.round(L.adapt)||4,1,
 // Turnovers are even up to level 10. After that tilt grows, so you are picked off more and they are picked off less (about a third at level 20)
 function level(L){if(L.diff!==ADAPT)return{r:LEVELS[L.diff][1],rush:LEVELS[L.diff][2],kick:KICKLV[L.diff]};if(adaptOf(L)>10){const k=(adaptOf(L)-10)/(AMAX-10),up=(a,b)=>a+(b-a)*k;return{tilt:.3*k,r:Math.round(up(LEVELS[3][1],TOP[0])),rush:up(LEVELS[3][2],TOP[1]),kick:up(KICKLV[3],TOP[2])}}const t=(adaptOf(L)-1)/3,i=Math.min(2,Math.floor(t)),mix=(a,b)=>a+(b-a)*(t-i);return{r:Math.round(mix(LEVELS[i][1],LEVELS[i+1][1])),rush:mix(LEVELS[i][2],LEVELS[i+1][2]),kick:mix(KICKLV[i],KICKLV[i+1])}}
 // A win makes it one level harder and a loss one level easier, or two for a margin of 17 or more
+// In career mode it follows your own grade, from 3 to 10, not the score
+function adaptMe(L,v){const a=adaptOf(L);v=Math.round(v*10)/10;L.adapt=clamp(a+(v>=8.5?2:v>=7?1:v>=6?0:v>=5?-1:-2),1,AMAX);return[a,L.adapt]}
 function adaptTo(L,margin){const a=adaptOf(L);L.adapt=clamp(a+Math.sign(margin)*(Math.abs(margin)>16?2:1),1,AMAX);return[a,L.adapt]}
 const PUNTS=[{id:'deep',n:'Deep punt',tip:'Maximum distance, can be returned'},{id:'coffin',n:'Coffin corner',tip:'Shorter, aimed out of bounds'}];
 const newBook=()=>JSON.parse(JSON.stringify({off:OFF,def:DEF}));
