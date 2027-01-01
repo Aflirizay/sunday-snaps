@@ -14,6 +14,8 @@ Run it with `npm install` and `npm start`, then open http://localhost:3000. Afte
 
 Arm strength: quarterbacks have `arm` outside their rating (`armOf`). It sets the longest lob and bullet (`armYards`, `armRange`).
 
+Sides: offense always runs toward +x in the engine. `mir` flips the screen, and `turned` changes ends after quarters 1 and 3.
+
 Career: you make one player (name, position, three attributes) and control only them. The coach calls the plays, and snaps you are not on the field for are played by the computer. Your grade earns training points, and teams make offers after each season.
 
 Saves: five slots, each a franchise or a career. Slot 1 uses the key from before slots existed, so older saves still open.
